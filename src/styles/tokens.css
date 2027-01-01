@@ -1,0 +1,183 @@
+/* The editorial atelier: design tokens for the UX1 interface.
+   Values come from the interactive prototype's CSS (the definitive visual baseline) and the experience deck's
+   palette (Chalk, Ink, Mist, Clay, Sky, Stone). One light theme only; immersive surfaces use dark overlays on
+   imagery, never a dark mode. Components use the --fb-* variables directly or the Tailwind utilities mapped below. */
+:root {
+  /* Surfaces */
+  --fb-bg: #f7f7f3; /* page background (prototype --bg) */
+  --fb-chalk: #f7f8f3; /* deck Chalk: hero wash, auth stage */
+  --fb-white: #ffffff;
+  --fb-nav: #f1f4f0; /* sidebar */
+  --fb-panel: #fbfcf9; /* chat's right column */
+  --fb-canvas: #f0f2ef; /* studio background */
+  --fb-mist: #e5eee5;
+  --fb-sky: #dfe8e8;
+  --fb-stone: #eee8e1;
+  --fb-soft: #edf2eb; /* soft buttons, icon boxes */
+
+  /* Ink */
+  --fb-ink: #17221e;
+  --fb-ink-deep: #182a21;
+  --fb-accent: #243f33; /* forest green: primary actions, active states */
+  --fb-accent-hover: #37594a;
+  --fb-muted: #748078; /* muted text at 14px and above */
+  --fb-muted-strong: #5f6d64; /* muted text below 14px (meets AA on chalk) */
+  --fb-muted-soft: #9ca69e; /* breadcrumbs, meta lines */
+  --fb-overline: #6e8978;
+  --fb-nav-text: #6e7e71;
+  --fb-nav-active-text: #203a2c;
+  --fb-icon: #45614e;
+
+  /* Lines */
+  --fb-line: #e6e8e1;
+  --fb-line-soft: #eaede8;
+  --fb-line-strong: #d3d8cf;
+
+  /* Accents */
+  --fb-sage: #dfece0;
+  --fb-sage-2: #8a9d8b;
+  --fb-sage-deep: #dbe9dd; /* active navigation item */
+  --fb-sage-text: #476050;
+  --fb-clay: #c9744f;
+  --fb-clay-deep: #b56d49;
+  --fb-clay-text: #af744f;
+  --fb-lilac: #e9e6f7;
+  --fb-focus: #9ebba6;
+
+  /* Type: the prototype's own stacks, exactly, so the product renders as the prototype does on every machine
+     (Inter and Georgia where installed, the same fallbacks where not). Self-hosted Inter, Gelasio and Newsreader
+     remain available on the development specimen page (/dev/type-specimen) for a later decision. */
+  --fb-font-sans: Inter, 'Helvetica Neue', Arial, sans-serif;
+  --fb-font-display: Georgia, serif;
+  --fb-tracking-display: -0.035em;
+  --fb-tracking-title: -0.05em;
+  --fb-tracking-hero: -0.065em;
+
+  /* Radii */
+  --fb-radius-sm: 12px;
+  --fb-radius-md: 14px;
+  --fb-radius-lg: 18px;
+  --fb-radius-xl: 21px;
+  --fb-radius-card: 24px;
+  --fb-radius-pill: 999px;
+
+  /* Shadows */
+  --fb-shadow-card: 0 9px 30px rgba(19, 40, 26, 0.045);
+  --fb-shadow-float: 0 20px 70px rgba(23, 38, 30, 0.08);
+  --fb-shadow-compose: 0 8px 30px rgba(30, 56, 40, 0.04);
+
+  /* Layout */
+  --fb-sidebar: 236px;
+  --fb-rail: 72px;
+  --fb-topbar: 62px;
+  --fb-chat-aside: 330px;
+  --fb-studio-rail: 70px;
+  --fb-studio-editor: 324px;
+  --fb-tabs: 72px; /* the phone's bottom tab bar */
+  --fb-page-x: 45px;
+  --fb-page-top: 38px;
+
+  /* Motion */
+  --fb-ease: 200ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* Tailwind utilities for the tokens: bg-ink, text-muted-strong, rounded-card, shadow-float, font-display, rail:… */
+@theme inline {
+  --color-page: var(--fb-bg);
+  --color-chalk: var(--fb-chalk);
+  --color-nav: var(--fb-nav);
+  --color-panel: var(--fb-panel);
+  --color-canvas: var(--fb-canvas);
+  --color-mist: var(--fb-mist);
+  --color-sky-pale: var(--fb-sky);
+  --color-stone-warm: var(--fb-stone);
+  --color-soft: var(--fb-soft);
+
+  --color-ink: var(--fb-ink);
+  --color-ink-deep: var(--fb-ink-deep);
+  --color-accent: var(--fb-accent);
+  --color-accent-hover: var(--fb-accent-hover);
+  --color-muted: var(--fb-muted);
+  --color-muted-strong: var(--fb-muted-strong);
+  --color-muted-soft: var(--fb-muted-soft);
+  --color-overline: var(--fb-overline);
+  --color-nav-text: var(--fb-nav-text);
+  --color-nav-active-text: var(--fb-nav-active-text);
+  --color-icon: var(--fb-icon);
+
+  --color-line: var(--fb-line);
+  --color-line-soft: var(--fb-line-soft);
+  --color-line-strong: var(--fb-line-strong);
+
+  --color-sage: var(--fb-sage);
+  --color-sage-2: var(--fb-sage-2);
+  --color-sage-deep: var(--fb-sage-deep);
+  --color-sage-text: var(--fb-sage-text);
+  --color-clay: var(--fb-clay);
+  --color-clay-deep: var(--fb-clay-deep);
+  --color-clay-text: var(--fb-clay-text);
+  --color-lilac: var(--fb-lilac);
+  --color-focus: var(--fb-focus);
+
+  --font-sans: var(--fb-font-sans);
+  --font-display: var(--fb-font-display);
+
+  /* Only new names: Tailwind's own rounded-lg (8px), rounded-xl (12px) and friends keep their sizes. */
+  --radius-field: var(--fb-radius-md);
+  --radius-panel: var(--fb-radius-lg);
+  --radius-canvas: var(--fb-radius-xl);
+  --radius-card: var(--fb-radius-card);
+
+  --shadow-card: var(--fb-shadow-card);
+  --shadow-float: var(--fb-shadow-float);
+  --shadow-compose: var(--fb-shadow-compose);
+
+  /* Shell breakpoints: below `rail` (1050px) the sidebar is a 72px rail; below md (768px) it becomes bottom tabs;
+     `shell` (1280px) is the full layout. In rem, like Tailwind's own, so the variants sort by size. */
+  --breakpoint-rail: 65.625rem;
+  --breakpoint-shell: 80rem;
+}
+
+/* The sidebar at full width: from the `rail` breakpoint up, unless the person folded it to its icon rail
+   (data-sidebar="collapsed" on the shell, kept in their browser). */
+@custom-variant wide {
+  @media (width >= 65.625rem) {
+    &:not([data-sidebar="collapsed"] *) {
+      @slot;
+    }
+  }
+}
+
+/* Base text styles for the UX1 surfaces. Scoped to the shell and public pages (data-ux1) so the surfaces that are
+   not yet revamped keep their own look until they are retired. In the base layer, so utilities on an element win. */
+@layer base {
+  [data-ux1] {
+    background: var(--fb-bg);
+    color: var(--fb-ink);
+    font-family: var(--fb-font-sans);
+    font-size: 15px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  [data-ux1] :is(button, input, textarea, select) {
+    font: inherit;
+  }
+
+  /* The prototype's buttons show the pointer; Tailwind's preflight would show the default cursor. */
+  [data-ux1] button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  [data-ux1] :is(button, a, input, textarea, [tabindex]):focus-visible {
+    outline: 3px solid var(--fb-focus);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-ux1] * {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
+  }
+}

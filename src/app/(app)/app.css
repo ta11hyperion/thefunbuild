@@ -1,0 +1,55 @@
+.projects-landing{max-width:1500px;margin:0 auto;padding:clamp(20px,4vw,64px) clamp(18px,4vw,64px);color:#263e32}
+.projects-head{display:flex;justify-content:space-between;align-items:center;gap:36px;margin:22px 0 56px}.projects-head h1{font:normal clamp(44px,5vw,78px)/1.06 Georgia,serif;letter-spacing:-.035em;margin:18px 0}.projects-head h1 em{font-weight:normal;color:#718e76}.projects-head p{max-width:580px;font-size:17px;line-height:1.7;color:#6b756b}
+@media(max-width:850px){.projects-head{display:block}}
+.projects-head{margin-bottom:34px}
+.projects-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:22px}.projects-tile{display:flex;min-height:320px;flex-direction:column;background:white;border:1px solid #dce6dc;border-radius:18px;overflow:hidden;text-decoration:none;color:inherit;box-shadow:0 10px 28px #2547370b}.projects-tile{cursor:pointer;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.projects-tile:hover,.projects-tile:focus-visible{border-color:#6f9a78;transform:translateY(-5px);box-shadow:0 20px 44px #25473726}
+.projects-tile:focus-visible{outline:3px solid #2f5a3d55;outline-offset:3px}
+.projects-tile:active{transform:translateY(-2px)}
+@media(prefers-reduced-motion:reduce){.projects-tile{transition:none}.projects-tile:hover,.projects-tile:focus-visible,.projects-tile:active{transform:none}}
+.projects-tile>img{width:100%;height:196px;object-fit:cover}.projects-tile-copy{display:flex;flex:1;flex-direction:column;gap:9px;padding:22px}.projects-tile-copy b{font:24px Georgia,serif}.projects-tile-copy>span,.projects-add>span{font-weight:700;color:#38583e;margin-top:12px;font-size:13px}
+/* The updated date sits at the foot of every card, whatever the length of the description above it. */
+.projects-tile-copy>span{margin-top:auto;padding-top:12px}
+.projects-add{justify-content:center;align-items:flex-start;padding:28px;border:1px dashed #95af9a;background:#f1f6ed;text-align:left;cursor:pointer;font:inherit}.projects-add:hover,.projects-add:focus-visible{background:#e9f1e3}.projects-add strong{font-size:38px}.projects-add h3{font:26px Georgia,serif;margin:9px 0}.projects-add p{color:#738178;line-height:1.5}
+/* The search bar over the projects. */
+.projects-search{display:flex;align-items:center;gap:10px;max-width:520px;margin:0 0 8px;padding:0 14px;height:46px;background:#fffdf9;border:1px solid #dcd7cc;border-radius:999px;color:#6b786b}
+.projects-search:focus-within{border-color:#2f5a3d;box-shadow:0 0 0 3px #2f5a3d22}
+.projects-search input{flex:1;min-width:0;border:0;background:transparent;outline:0;font:inherit;font-size:14px;color:#263e32}
+.projects-search input::-webkit-search-cancel-button{display:none}
+.projects-search button{flex:none;width:26px;height:26px;border:0;border-radius:50%;background:#edece5;color:#4a5b4e;font-size:17px;line-height:1;cursor:pointer}
+.projects-search button:hover{background:#dde9db}
+.projects-search-count{min-height:20px;margin:0 0 14px 6px;font-size:12px;color:#81877a}
+.projects-no-match{margin:0 0 22px;font:italic 16px Georgia,serif;color:#6b756b}
+.s-error{color:#a2463f;font-size:13px}
+/* The shell is the rail and the page; the studio's third column is not used yet. */
+.s-app.s-portfolio .s-shell.s-shell-single{grid-template-columns:200px minmax(0,1fr)}
+@media(max-width:1120px){.s-app.s-portfolio .s-shell.s-shell-single{grid-template-columns:154px minmax(0,1fr)}}
+/* The rail header holds the toggle. studio.css hides a collapsed rail; here it narrows to its icons instead, so the
+   toggle stays in reach. */
+.s-global-rail .s-rail-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 14px;min-height:34px}
+.s-global-rail .s-rail-head .s-eyebrow{margin:0 0 0 8px}
+.s-app.s-portfolio.s-rail-collapsed > .s-shell > .s-global-rail{display:flex}
+@media(min-width:781px){
+  .s-app.s-portfolio.s-rail-collapsed .s-shell.s-shell-single{grid-template-columns:64px minmax(0,1fr)}
+  .s-app.s-portfolio.s-rail-collapsed .s-global-rail{padding:30px 10px 20px;align-items:center}
+  .s-app.s-portfolio.s-rail-collapsed .s-global-rail .s-rail-head{justify-content:center}
+  .s-app.s-portfolio.s-rail-collapsed .s-global-rail .s-rail-head .s-eyebrow,
+  .s-app.s-portfolio.s-rail-collapsed .s-global-rail .s-global-link span,
+  .s-app.s-portfolio.s-rail-collapsed .s-global-rail .s-global-footer{display:none}
+  .s-app.s-portfolio.s-rail-collapsed .s-global-rail .s-global-link{justify-content:center;padding:12px}
+}
+/* On a phone the rail is a row under the bar: no toggle, and it is never collapsed. */
+@media(max-width:780px){
+  .s-app.s-portfolio .s-shell.s-shell-single{grid-template-columns:minmax(0,1fr)}
+  .s-global-rail .s-rail-head{display:none}
+}
+.projects-back{display:inline-block;color:#38583e;font-size:13px;font-weight:700;text-decoration:none}.projects-back:hover{text-decoration:underline}
+
+/* Deleting a project: a small control on its tile, and the question asked in place of the tile's delete control. */
+.projects-tile-wrap{position:relative;min-width:0}
+.projects-tile-delete{position:absolute;top:10px;right:10px;z-index:2;width:34px;height:34px;border:0;border-radius:50%;background:#fffdf9ee;box-shadow:0 1px 4px #0002;cursor:pointer;font-size:15px;line-height:34px;opacity:.75}
+.projects-tile-delete:hover,.projects-tile-delete:focus-visible{opacity:1}
+.projects-tile-sure{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:20px;border-radius:inherit;background:#fffdf9f5;box-shadow:0 0 0 1px #d9d6cc}
+.projects-tile-sure p{margin:0;font-size:14px;line-height:1.45}
+.projects-tile-sure span{display:flex;gap:10px;flex-wrap:wrap}
+.projects-tile-sure .s-danger{background:#8a2f22;color:#fff;border-color:#8a2f22}

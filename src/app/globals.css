@@ -1,0 +1,15 @@
+@import "tailwindcss";
+/* Design tokens (the editorial atelier) and their Tailwind utilities. */
+@import "../styles/tokens.css";
+
+/* The page never scrolls: the shell (or a public page's own root) is the scroll container. */
+body {
+  background: var(--fb-bg);
+  color: var(--fb-ink);
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  overflow: hidden;
+}
+
+@media print {
+  [data-print-hide] { display: none !important; }
+}

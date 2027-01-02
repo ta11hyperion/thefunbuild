@@ -14,12 +14,19 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@ai-sdk/anthropic": "3.0.135",
+    "@ai-sdk/google": "3.0.139",
+    "@ai-sdk/openai": "3.0.132",
+    "@types/three": "^0.186.0",
+    "ai": "6.0.316",
     "better-auth": "^1.7.10",
     "drizzle-orm": "^0.45.4",
     "next": "16.4.6",
+    "openai": "7.38.0",
     "pg": "^8.23.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "three": "^0.186.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { assertSameOrigin, jsonError, jsonOk, requireUser } from '@/server/http/api';
 import { guardDatabase } from '@/server/http/outage';
+import { cleanupAfterMutation } from '@/server/engine-studio/cleanup';
 import { deleteProject } from '@/server/projects/service';
 
 export const runtime = 'nodejs';
@@ -17,7 +18,7 @@ async function DELETEHandler(request: Request, context: { params: Promise<{ proj
   if (!parsed.success) return jsonError(404, 'Project not found');
   // Only the owner may delete a project; for anyone else it is simply not there.
   if (!(await deleteProject(user.id, parsed.data))) return jsonError(404, 'Project not found');
-  return jsonOk({ deleted: true });
+  return jsonOk({ deleted: true, ...await cleanupAfterMutation(user.id, parsed.data) });
 }
 
 export const DELETE = guardDatabase(DELETEHandler);

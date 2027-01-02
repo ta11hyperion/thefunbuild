@@ -69,11 +69,34 @@ export const projectMembers = pgTable(
   ],
 );
 
+// Independent Phase I engine data, intentionally outside the legacy HouseDocument.
+export const engineStudioStreams = pgTable('engine_studio_streams', {
+  projectId: uuid('project_id').notNull().references(() => projects.id, {onDelete:'cascade'}),
+  domain: text('domain').notNull(),
+  revision: integer('revision').notNull().default(0),
+  state: jsonb('state').notNull(),
+  updatedAt: timestamp('updated_at', {withTimezone:true}).notNull().defaultNow(),
+}, t=>[primaryKey({columns:[t.projectId,t.domain]}),check('engine_studio_domain',sql`${t.domain} in ('house','landscape','interior')`)] );
+
+// Durable deletion outbox. No project FK: cleanup survives deletion of the owning project.
+export const engineArtifactCleanup = pgTable('engine_artifact_cleanup', {
+  projectId: uuid('project_id').notNull(),
+  domain: text('domain').notNull(),
+  modelId: uuid('model_id').notNull(),
+  requestedBy: uuid('requested_by').notNull(),
+  storage: text('storage').notNull().default('unknown'),
+  createdAt: timestamp('created_at', {withTimezone:true}).notNull().defaultNow(),
+}, t=>[primaryKey({columns:[t.projectId,t.domain,t.modelId]}),index('engine_cleanup_requester_idx').on(t.requestedBy),
+ check('engine_cleanup_domain',sql`${t.domain} in ('house','landscape','interior')`),
+ check('engine_cleanup_storage',sql`${t.storage} in ('local','object','unknown')`)]);
+
 export const schema = {
   users,
   projects,
   designRevisions,
   projectMembers,
+  engineStudioStreams,
+  engineArtifactCleanup,
   user: authUser,
   session: authSession,
   account: authAccount,

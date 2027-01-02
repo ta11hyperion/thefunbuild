@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
-import { deleteProject } from '@/lib/projects/client';
+import { useEffect, useMemo, useState } from 'react';
+import { deleteProject, retryArtifactCleanup } from '@/lib/projects/client';
 import type { ProjectCard } from '@/lib/projects/contracts';
 import { CreateProjectDialog } from './CreateProject';
 import { PROJECTS_COPY } from './copy';
@@ -32,10 +32,33 @@ export function ProjectsPage({ projects: initial }: { projects: ProjectCard[] })
   const created = (project: ProjectCard) => { setProjects((all) => [project, ...all]); setQuery(''); setCreating(false); };
   // A project to delete, asked about first.
   const [sure, setSure] = useState<string | null>(null), [deleting, setDeleting] = useState<string | null>(null), [failed, setFailed] = useState('');
+  const [cleanupNotice, setCleanupNotice] = useState(''), [retrying, setRetrying] = useState(false);
+  useEffect(() => {
+    // Read the cross-page notice after hydration; do not consume it if this
+    // mount is abandoned (including React Strict Mode's setup/cleanup probe).
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled) return;
+      try {
+        const message = sessionStorage.getItem('tfb-cleanup-notice');
+        if (message) { setCleanupNotice(message); sessionStorage.removeItem('tfb-cleanup-notice'); }
+      } catch { /* browser storage unavailable */ }
+    });
+    return () => { cancelled = true; };
+  }, []);
+  const retryCleanup = async () => {
+    setRetrying(true);
+    try {
+      const result = await retryArtifactCleanup();
+      setCleanupNotice(result.cleanupPending === 0 ? 'No pending model-file cleanup.' : result.cleanupPending === null ? 'Cleanup status unavailable. Try again.' : `${result.cleanupPending} files remain queued for cleanup.`);
+    } catch { setCleanupNotice('Could not retry file cleanup. Try again.'); }
+    finally { setRetrying(false); }
+  };
   const remove = async (id: string) => {
     setDeleting(id); setFailed('');
     try {
-      await deleteProject(id);
+      const result = await deleteProject(id);
+      if (result.cleanupPending === null || result.cleanupPending > 0) setCleanupNotice('Project deleted. Model-file cleanup is pending.');
       setProjects((all) => all.filter((p) => p.id !== id)); setSure(null);
     } catch { setFailed(c.remove.failed); }
     finally { setDeleting(null); }
@@ -62,6 +85,8 @@ export function ProjectsPage({ projects: initial }: { projects: ProjectCard[] })
         </div>
         <p className="projects-search-count" aria-live="polite" data-testid="projects-search-count">{searching ? c.search.count(shown.length, projects.length) : ''}</p>
         {searching && !shown.length ? <p className="projects-no-match" data-testid="projects-no-match">{c.search.none(query.trim())}</p> : null}
+        <p><button type="button" className="s-pill" disabled={retrying || !!deleting} onClick={() => void retryCleanup()}>{retrying ? 'Retrying…' : 'Retry file cleanup'}</button></p>
+        {cleanupNotice && <p role="status">{cleanupNotice}</p>}
         <div className="projects-grid" data-testid="projects-tiles">
           {shown.map((project) => (
             <div key={project.id} className="projects-tile-wrap">

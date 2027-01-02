@@ -42,6 +42,18 @@ describe('Projects', () => {
     expect(screen.getByTestId('projects-another')).toBeTruthy();
   });
 
+  it('consumes the deferred project-cleanup notice once', async () => {
+    const { ProjectsPage } = await import('@/components/projects/ProjectsPage');
+    const message = 'Project deleted; model-file cleanup pending. Use Retry file cleanup.';
+    sessionStorage.setItem('tfb-cleanup-notice', message);
+    const view = render(<ProjectsPage projects={[]} />);
+    expect(await screen.findByText(message)).toBeTruthy();
+    expect(sessionStorage.getItem('tfb-cleanup-notice')).toBeNull();
+    view.unmount();
+    render(<ProjectsPage projects={[]} />);
+    expect(screen.queryByText(message)).toBeNull();
+  });
+
   it('invites a person with no projects to begin their first', async () => {
     const { ProjectsPage } = await import('@/components/projects/ProjectsPage');
     render(<ProjectsPage projects={[]} />);
@@ -160,7 +172,7 @@ describe('deleting a project', () => {
     expect(fetch).not.toHaveBeenCalled();
   });
   it('deletes once confirmed, and says so when it could not be', async () => {
-    const fetch = vi.fn(async () => json({ deleted: true }));
+    const fetch = vi.fn(async () => json({ deleted: true, cleanupPending: 0 }));
     vi.stubGlobal('fetch', fetch);
     await open();
     fireEvent.click(screen.getByTestId(`projects-delete-${A}`));

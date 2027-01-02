@@ -6,6 +6,7 @@ const session = vi.hoisted(() => ({ user: null as null | { id: string; name: str
 vi.mock('@/server/auth/session', () => ({ getAppUser: async () => session.user }));
 const service = vi.hoisted(() => ({ createProject: vi.fn(), listProjects: vi.fn(), deleteProject: vi.fn() }));
 vi.mock('@/server/projects/service', () => service);
+vi.mock('@/server/engine-studio/cleanup', () => ({ cleanupAfterMutation: async () => ({ cleanupPending: 0 }) }));
 
 process.env.BETTER_AUTH_SECRET = 'x'.repeat(40);
 process.env.BETTER_AUTH_URL = 'http://localhost:3000';

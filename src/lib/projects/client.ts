@@ -30,6 +30,8 @@ async function request<T>(path: string, schema: z.ZodType<T>, init: RequestInit 
 /** The projects this person has, most recent first. */
 export const listProjects = (): Promise<ProjectCard[]> => request('/api/projects', ProjectListSchema).then((list) => list.projects);
 /** Deletes one of the person's projects. */
-export const deleteProject = (projectId: string): Promise<{ deleted: true }> => request(`/api/projects/${encodeURIComponent(projectId)}`, z.object({ deleted: z.literal(true) }), { method: 'DELETE' });
+export const deleteProject = (projectId: string): Promise<{ deleted: true; cleanupPending: number | null }> => request(`/api/projects/${encodeURIComponent(projectId)}`, z.object({ deleted: z.literal(true), cleanupPending: z.number().int().nonnegative().nullable() }), { method: 'DELETE' });
 export const createProject = (input: CreateProjectInput): Promise<ProjectCard> =>
   request('/api/projects', ProjectCardSchema, { method: 'POST', body: JSON.stringify(input) });
+
+export const retryArtifactCleanup = () => request('/api/projects/cleanup', z.object({ cleanupPending: z.number().int().nonnegative().nullable() }), { method: 'POST' });

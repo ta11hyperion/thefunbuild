@@ -81,3 +81,6 @@ Thumbs.db
 /public/models/asset-library/
 
 .tfb-assets/
+
+# Phase I engine artifacts
+/.tfb-engine-artifacts/

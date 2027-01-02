@@ -12,6 +12,7 @@ const nav = vi.hoisted(() => ({
   notFound: vi.fn(() => { throw new Error('NOT_FOUND'); }),
 }));
 vi.mock('next/navigation', () => nav);
+vi.mock('@/components/engine-studio/EngineStudio', () => ({ EngineStudio: ({ title }: { title: string }) => <div>{title}</div> }));
 const service = vi.hoisted(() => ({ getProject: vi.fn() }));
 vi.mock('@/server/projects/service', () => service);
 
@@ -28,13 +29,13 @@ describe('a project page', () => {
     await expect(page(A)).rejects.toThrow(`REDIRECT /login?next=${encodeURIComponent(`/projects/${A}`)}`);
     expect(service.getProject).not.toHaveBeenCalled();
   });
-  it('is empty for the project\'s own person', async () => {
+  it('opens Engine Studio for the project\'s own person', async () => {
     session.user = { id: 'u1', name: 'Maya' };
     service.getProject.mockResolvedValue({ id: A, title: 'Linden', updatedAt: '2026-12-18T09:00:00.000Z' });
     const { container } = render(await page(A));
     expect(service.getProject).toHaveBeenCalledWith('u1', A);
-    expect(container.querySelector('[data-testid="project-page"]')!.childElementCount).toBe(0);
-    expect(container.textContent).toBe('');
+    expect(container.querySelector('[data-testid="project-page"]')!.childElementCount).toBe(1);
+    expect(container.textContent).toBe('Linden');
   });
   it('is not found when the project is not theirs, or is not an id', async () => {
     session.user = { id: 'u1', name: 'Maya' };

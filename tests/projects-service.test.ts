@@ -2,8 +2,10 @@
 // it returns is the one the Projects page shows. Deleting is for the owner only. The database is replaced by a recorder.
 import { describe, expect, it, vi } from 'vitest';
 import { createProject, deleteProject, getProject, starterDocument } from '@/server/projects/service';
-import { designRevisions, projectMembers, projects } from '@/server/db/schema';
+import { designRevisions, projectMembers, projects, engineStudioStreams, engineArtifactCleanup } from '@/server/db/schema';
 import { HouseDocumentSchema } from '@/lib/design/schema';
+import { emptyState } from '@/lib/engine-studio/contracts';
+import { referenceSpec } from '@/lib/engine-studio/catalog';
 import { ProjectCardSchema } from '@/lib/projects/contracts';
 
 const NOW = new Date('2026-12-18T09:00:00.000Z');
@@ -64,21 +66,31 @@ describe('opening one project', () => {
 describe('deleting a project', () => {
   function deleting(owned: boolean) {
     const deletes: unknown[] = [];
+    const queued: unknown[] = [];
+    const spec = referenceSpec('house');
+    const model = { id: ID, spec, origin: 'reference', houseModelId: null, storage: 'local', createdAt: NOW.toISOString() };
     const tx = {
-      select: () => ({ from: () => ({ innerJoin: () => ({ where: () => ({ limit: async () => (owned ? [{ id: ID }] : []) }) }) }) }),
+      execute: vi.fn(async () => undefined),
+      select: () => ({ from: (table: unknown) => table === engineStudioStreams
+        ? { where: async () => [{ domain: 'house', state: { ...emptyState(), spec, model } }] }
+        : { innerJoin: () => ({ where: () => ({ limit: async () => (owned ? [{ id: ID }] : []) }) }) } }),
+      insert: (table: unknown) => ({ values: (values: unknown) => ({ onConflictDoNothing: async () => { expect(table).toBe(engineArtifactCleanup); queued.push(values); } }) }),
+      update: (table: unknown) => ({ set: () => ({ where: async () => { expect(table).toBe(engineArtifactCleanup); } }) }),
       delete: (table: unknown) => ({ where: async () => { deletes.push(table); } }),
     };
     const transaction = vi.fn(async (fn: (t: typeof tx) => Promise<unknown>) => fn(tx));
-    return { db: { transaction } as never, deletes };
+    return { db: { transaction } as never, deletes, queued };
   }
   it('removes a project its owner holds, its revisions and memberships going with it through the database', async () => {
-    const { db, deletes } = deleting(true);
+    const { db, deletes, queued } = deleting(true);
     expect(await deleteProject('u1', ID, db)).toBe(true);
     expect(deletes).toEqual([projects]);
+    expect(queued).toEqual([{ projectId: ID, domain: 'house', modelId: ID, requestedBy: 'u1', storage: 'local' }]);
   });
   it('removes nothing for a project that is not the caller’s, or that does not exist', async () => {
-    const { db, deletes } = deleting(false);
+    const { db, deletes, queued } = deleting(false);
     expect(await deleteProject('u2', ID, db)).toBe(false);
     expect(deletes.length).toBe(0);
+    expect(queued).toEqual([]);
   });
 });
